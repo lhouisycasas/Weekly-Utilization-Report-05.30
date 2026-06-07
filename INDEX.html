@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Executive Utilization & Recovery Report — Week Ending 05/30/2026</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --surface2: #1c2330; --border: #30363d;
+    --text: #e6edf3; --muted: #7d8590; --accent: #58a6ff;
+    --green: #3fb950; --yellow: #d29922; --red: #f85149; --purple: #bc8cff;
+    --mono: 'IBM Plex Mono', monospace; --sans: 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.5; min-height: 100vh; }
+
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .header-left h1 { font-size: 16px; font-weight: 600; letter-spacing: .02em; }
+  .header-left p { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .week-badge { font-family: var(--mono); font-size: 11px; background: rgba(88,166,255,.1); border: 1px solid rgba(88,166,255,.3); color: var(--accent); padding: 4px 12px; border-radius: 4px; }
+
+  .tab-nav { display: flex; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .tab-btn { font-family: var(--mono); font-size: 12px; font-weight: 500; padding: 12px 20px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer; transition: all .15s; letter-spacing: .04em; text-transform: uppercase; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  main { padding: 24px 32px; max-width: 1400px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(172px,1fr)); gap: 12px; margin-bottom: 24px; }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; animation: fadeUp .4s ease both; }
+  .kpi-card:nth-child(2){animation-delay:.05s}.kpi-card:nth-child(3){animation-delay:.10s}.kpi-card:nth-child(4){animation-delay:.15s}.kpi-card:nth-child(5){animation-delay:.20s}.kpi-card:nth-child(6){animation-delay:.25s}
+  .kpi-label { font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:8px; }
+  .kpi-value { font-family:var(--mono); font-size:26px; font-weight:600; line-height:1; }
+  .kpi-sub { font-size:11px; color:var(--muted); margin-top:4px; }
+  .kpi-red{color:var(--red)}.kpi-yellow{color:var(--yellow)}.kpi-green{color:var(--green)}.kpi-blue{color:var(--accent)}.kpi-purple{color:var(--purple)}
+
+  .risk-banner { border-radius:6px; padding:12px 16px; margin-bottom:12px; display:flex; align-items:flex-start; gap:10px; animation:fadeUp .4s ease .1s both; }
+  .risk-banner.red   { background:rgba(248,81,73,.08);  border:1px solid rgba(248,81,73,.3);  border-left:3px solid var(--red); }
+  .risk-banner.yellow{ background:rgba(210,153,34,.08); border:1px solid rgba(210,153,34,.3); border-left:3px solid var(--yellow); }
+  .risk-banner.purple{ background:rgba(188,140,255,.08);border:1px solid rgba(188,140,255,.3);border-left:3px solid var(--purple); }
+  .risk-banner.blue  { background:rgba(88,166,255,.08); border:1px solid rgba(88,166,255,.3); border-left:3px solid var(--accent); }
+  .risk-banner .icon { font-size:16px; flex-shrink:0; margin-top:1px; }
+  .risk-banner .rb-title { font-weight:600; font-size:13px; }
+  .risk-banner.red    .rb-title { color:var(--red); }
+  .risk-banner.yellow .rb-title { color:var(--yellow); }
+  .risk-banner.purple .rb-title { color:var(--purple); }
+  .risk-banner.blue   .rb-title { color:var(--accent); }
+  .risk-banner .rb-body { color:var(--muted); font-size:12px; margin-top:2px; }
+
+  .section-title { font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:12px; margin-top:24px; display:flex; align-items:center; gap:8px; }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .site-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; margin-bottom:8px; }
+  .site-card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px; cursor:pointer; transition:border-color .15s,transform .15s; animation:fadeUp .4s ease both; position:relative; overflow:hidden; }
+  .site-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; }
+  .site-card.risk-critical::before{background:var(--red)}.site-card.risk-watch::before{background:var(--yellow)}.site-card.risk-stable::before{background:var(--green)}
+  .site-card:hover { border-color:var(--accent); transform:translateY(-1px); }
+
+  .site-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .site-name { font-weight:600; font-size:14px; color:var(--text); }
+  .risk-badge { font-family:var(--mono); font-size:10px; padding:2px 8px; border-radius:3px; font-weight:500; text-transform:uppercase; letter-spacing:.06em; }
+  .badge-critical{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+  .badge-watch{background:rgba(210,153,34,.15);color:var(--yellow);border:1px solid rgba(210,153,34,.3)}
+  .badge-stable{background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.3)}
+
+  .util-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
+  .util-label { font-family:var(--mono); font-size:11px; color:var(--muted); width:36px; flex-shrink:0; }
+  .bar-track { flex:1; min-width:80px; height:6px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:3px; transition:width .8s cubic-bezier(.16,1,.3,1); }
+  .bar-green{background:var(--green)}.bar-yellow{background:var(--yellow)}.bar-red{background:var(--red)}
+  .util-pct { font-family:var(--mono); font-size:12px; font-weight:600; width:38px; text-align:right; }
+  .wow-change { font-family:var(--mono); font-size:10px; padding:1px 6px; border-radius:3px; }
+  .wow-up{background:rgba(63,185,80,.12);color:var(--green)}.wow-down{background:rgba(248,81,73,.12);color:var(--red)}.wow-flat{background:rgba(125,133,144,.12);color:var(--muted)}
+
+  .site-obs { font-size:11px; color:var(--muted); margin-bottom:10px; line-height:1.4; }
+  .site-focus { font-size:11px; color:var(--accent); line-height:1.4; }
+  .site-focus strong { color:var(--muted); }
+
+  .site-stats { display:flex; gap:16px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+  .stat-item { flex:1; }
+  .stat-label { font-family:var(--mono); font-size:9px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .stat-value { font-family:var(--mono); font-size:13px; font-weight:600; margin-top:2px; }
+
+  .trend-up{color:var(--green)}.trend-down{color:var(--red)}.trend-flat{color:var(--muted)}
+
+  .trend-table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:24px; animation:fadeUp .4s ease .1s both; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; min-width:700px; }
+  thead th { font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); background:var(--surface2); }
+  tbody tr { border-bottom:1px solid var(--border); transition:background .1s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:rgba(88,166,255,.04); }
+  tbody td { padding:10px 14px; font-family:var(--mono); font-size:12px; }
+  .td-site{font-weight:500;color:var(--text)}.td-pct{color:var(--muted)}
+
+  .spark-cell{padding:8px 14px}
+  .spark{display:flex;align-items:flex-end;gap:3px;height:24px}
+  .spark-bar{width:16px;border-radius:2px 2px 0 0}
+
+  .action-list { display:flex; flex-direction:column; gap:10px; animation:fadeUp .4s ease .1s both; }
+  .action-item { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px 16px; display:grid; grid-template-columns:140px 1fr 160px 120px 90px; gap:12px; align-items:center; }
+  .action-item.critical-item{border-left:3px solid var(--red)}
+  .action-item.planning-item{border-left:3px solid var(--accent)}
+  .action-item.ongoing-item{border-left:3px solid var(--muted)}
+  .action-site{font-weight:600;font-size:13px}.action-issue{color:var(--muted);font-size:12px;line-height:1.4}.action-text{font-size:12px;color:var(--text);line-height:1.4}
+  .status-pill{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:4px;font-weight:500;text-align:center;display:inline-block}
+  .status-inprogress{background:rgba(88,166,255,.12);color:var(--accent);border:1px solid rgba(88,166,255,.25)}
+  .status-notstarted{background:rgba(248,81,73,.10);color:var(--red);border:1px solid rgba(248,81,73,.25)}
+  .status-planning{background:rgba(188,140,255,.12);color:var(--purple);border:1px solid rgba(188,140,255,.25)}
+  .status-ongoing{background:rgba(125,133,144,.12);color:var(--muted);border:1px solid rgba(125,133,144,.25)}
+  .deadline-cell{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right}
+
+  .overview-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
+  .overview-card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:20px; animation:fadeUp .4s ease both; }
+  .overview-card h3 { font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:14px; }
+
+  .hbar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .hbar-label{font-size:12px;width:130px;flex-shrink:0;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbar-track{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+  .hbar-fill{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.16,1,.3,1)}
+  .hbar-val{font-family:var(--mono);font-size:11px;width:48px;text-align:right;color:var(--muted)}
+
+  .summary-bullets{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .summary-bullets li{display:flex;gap:10px;font-size:13px;line-height:1.5;color:var(--muted)}
+  .summary-bullets li::before{content:'▸';color:var(--accent);flex-shrink:0;margin-top:1px}
+  .summary-bullets strong{color:var(--text)}
+
+  .filter-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .filter-btn{font-family:var(--mono);font-size:11px;padding:5px 14px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--muted);cursor:pointer;transition:all .15s;text-transform:uppercase;letter-spacing:.05em}
+  .filter-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .filter-btn.active{background:rgba(88,166,255,.12);border-color:var(--accent);color:var(--accent)}
+
+  .esc-banner{background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.3);border-radius:4px;padding:6px 10px;font-size:11px;color:var(--red);margin-bottom:10px}
+  .warn-banner{background:rgba(188,140,255,.08);border:1px solid rgba(188,140,255,.3);border-radius:4px;padding:6px 10px;font-size:11px;color:var(--purple);margin-bottom:10px}
+
+  @media(max-width:900px){
+    main{padding:16px}header{padding:14px 16px}.tab-nav{padding:0 16px}
+    .overview-grid{grid-template-columns:1fr}
+    .action-item{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Executive Utilization &amp; Recovery Report</h1>
+    <p>DDSN &amp; CLTC // Multi-Site Performance Dashboard</p>
+  </div>
+  <span class="week-badge">WEEK ENDING 05/30/2026</span>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('overview',event)">Overview</button>
+  <button class="tab-btn" onclick="switchTab('cltc',event)">CLTC Sites</button>
+  <button class="tab-btn" onclick="switchTab('ddsn',event)">DDSN Sites</button>
+  <button class="tab-btn" onclick="switchTab('trends',event)">Trends</button>
+  <button class="tab-btn" onclick="switchTab('actions',event)">Action Tracker</button>
+</nav>
+
+<main>
+
+<!-- ══ OVERVIEW ══ -->
+<div id="tab-overview" class="tab-panel active">
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">CLTC Utilization</div>
+      <div class="kpi-value kpi-yellow">83%</div>
+      <div class="kpi-sub"><span style="color:var(--red)">▼ slight decline</span> vs prior wk</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">CLTC Lost Hours</div>
+      <div class="kpi-value kpi-red">1,394.0</div>
+      <div class="kpi-sub">9 active sites · <span style="color:var(--red)">▲ vs 1,339.8 prior</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">DDSN Utilization</div>
+      <div class="kpi-value kpi-green">84%</div>
+      <div class="kpi-sub"><span style="color:var(--green)">▲ improved</span> vs prior wk</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">DDSN Lost Hours</div>
+      <div class="kpi-value kpi-yellow">473.2</div>
+      <div class="kpi-sub">8 active sites · <span style="color:var(--green)">▼ vs 595.8 prior</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Highest Risk Site</div>
+      <div class="kpi-value kpi-red" style="font-size:17px">Spartanburg</div>
+      <div class="kpi-sub">CLTC 71% · 216.3 lost hrs</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Util. Coord. Pilot</div>
+      <div class="kpi-value kpi-purple" style="font-size:17px">12-Jun</div>
+      <div class="kpi-sub">Planning phase active</div>
+    </div>
+  </div>
+
+  <div class="risk-banner red">
+    <span class="icon">⚠</span>
+    <div>
+      <div class="rb-title">Spartanburg CLTC — Highest-Risk Site · 71% Utilization · 216.3 Lost Hours</div>
+      <div class="rb-body">Sharp decline this week driven by staffing gaps, hospitalizations, and delayed starts. Top-client review and full driver classification required immediately. Deadline: 8-Jun.</div>
+    </div>
+  </div>
+  <div class="risk-banner red">
+    <span class="icon">⚠</span>
+    <div>
+      <div class="rb-title">Beaufort — Sustained Priority · Highest DDSN Loss · 131.25 hrs + 257.1 CLTC hrs</div>
+      <div class="rb-body">Continued combined loss across both programs. Hold cases, refusals, and active-client gaps require daily classification validation. Leadership oversight remains active. Deadline: 8-Jun.</div>
+    </div>
+  </div>
+  <div class="risk-banner yellow">
+    <span class="icon">⚡</span>
+    <div>
+      <div class="rb-title">Charleston CLTC — Declining Trend · 72% Utilization · 290.7 Lost Hours</div>
+      <div class="rb-body">Utilization declined again and remains a high-risk trend. Classification gap persists. Root-cause coding and top-loss-client review not yet started. Deadline: 9-Jun.</div>
+    </div>
+  </div>
+  <div class="risk-banner purple">
+    <span class="icon">🔍</span>
+    <div>
+      <div class="rb-title">Workbook Classification Gaps Continue Across DDSN Sites</div>
+      <div class="rb-body">Anderson, Columbia &amp; Aiken, and Spartanburg DDSN still have incomplete reason coding. Utilization Coordination Specialist pilot (12-Jun) will begin systematic daily workbook validation.</div>
+    </div>
+  </div>
+  <div class="risk-banner blue">
+    <span class="icon">🚀</span>
+    <div>
+      <div class="rb-title">Utilization Coordination Specialist — Pilot Launch Target: 12-Jun</div>
+      <div class="rb-body">Chief of Staff leading planning phase. Role will support centralized monitoring, workbook validation, escalation visibility, and early warning detection across all sites.</div>
+    </div>
+  </div>
+
+  <div class="overview-grid">
+    <div class="overview-card"><h3>CLTC Lost Hours by Site</h3><div id="cltc-hbar"></div></div>
+    <div class="overview-card"><h3>DDSN Lost Hours by Site</h3><div id="ddsn-hbar"></div></div>
+  </div>
+
+  <div class="overview-grid">
+    <div class="overview-card" style="animation-delay:.1s">
+      <h3>Executive Summary</h3>
+      <ul class="summary-bullets">
+        <li><strong>CLTC utilization declined slightly to 83%</strong>, with highest lost hours in Columbia &amp; Aiken, Charleston, Beaufort, and Spartanburg.</li>
+        <li><strong>DDSN utilization improved to 84%</strong>, but lost hours remain concentrated in Beaufort, Spartanburg, Greenville &amp; Clinton, Anderson, and Charleston.</li>
+        <li><strong>Spartanburg CLTC</strong> is the highest-risk site this week — 71% utilization and 216.3 lost hours, the largest single-site CLTC loss.</li>
+        <li><strong>Beaufort</strong> remains a priority site with sustained high combined lost hours across both CLTC and DDSN programs.</li>
+        <li><strong>Workbook classification gaps</strong> continue to limit root-cause visibility, especially across DDSN sites.</li>
+        <li>The <strong>Utilization Coordination Specialist</strong> plan should be used to improve daily monitoring, validation, escalation visibility, and site accountability — pilot targeting 12-Jun.</li>
+      </ul>
+    </div>
+    <div class="overview-card" style="animation-delay:.15s">
+      <h3>Risk Distribution &amp; Actions</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:var(--red)">● Critical / At Risk</span><span style="font-family:var(--mono);font-size:11px;color:var(--muted)">Spartanburg, Beaufort, Charleston CLTC</span></div>
+          <div class="bar-track"><div class="bar-fill bar-red" style="width:40%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:var(--yellow)">● Watch / Operational Gap</span><span style="font-family:var(--mono);font-size:11px;color:var(--muted)">Columbia, G&amp;C, Anderson, Kingstree, Sumter</span></div>
+          <div class="bar-track"><div class="bar-fill bar-yellow" style="width:55%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:var(--green)">● Stable / Controlled</span><span style="font-family:var(--mono);font-size:11px;color:var(--muted)">Greenwood, Sumter DDSN, Kingstree CLTC</span></div>
+          <div class="bar-track"><div class="bar-fill bar-green" style="width:20%"></div></div>
+        </div>
+        <div style="margin-top:8px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Open Actions</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <div><span style="font-family:var(--mono);font-size:20px;font-weight:600;color:var(--accent)">1</span><div style="font-size:11px;color:var(--muted)">In Progress</div></div>
+            <div><span style="font-family:var(--mono);font-size:20px;font-weight:600;color:var(--red)">7</span><div style="font-size:11px;color:var(--muted)">Not Started</div></div>
+            <div><span style="font-family:var(--mono);font-size:20px;font-weight:600;color:var(--purple)">1</span><div style="font-size:11px;color:var(--muted)">Planning</div></div>
+            <div><span style="font-family:var(--mono);font-size:20px;font-weight:600;color:var(--muted)">1</span><div style="font-size:11px;color:var(--muted)">Ongoing</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CLTC ══ -->
+<div id="tab-cltc" class="tab-panel">
+  <div class="filter-bar" id="cltc-filters">
+    <button class="filter-btn active" onclick="filterCards('cltc','all',this)">All</button>
+    <button class="filter-btn" onclick="filterCards('cltc','critical',this)">Critical</button>
+    <button class="filter-btn" onclick="filterCards('cltc','watch',this)">Watch</button>
+    <button class="filter-btn" onclick="filterCards('cltc','stable',this)">Stable</button>
+  </div>
+  <div class="site-grid" id="cltc-grid"></div>
+</div>
+
+<!-- ══ DDSN ══ -->
+<div id="tab-ddsn" class="tab-panel">
+  <div class="filter-bar" id="ddsn-filters">
+    <button class="filter-btn active" onclick="filterCards('ddsn','all',this)">All</button>
+    <button class="filter-btn" onclick="filterCards('ddsn','critical',this)">Critical</button>
+    <button class="filter-btn" onclick="filterCards('ddsn','watch',this)">Watch</button>
+    <button class="filter-btn" onclick="filterCards('ddsn','stable',this)">Stable</button>
+  </div>
+  <div class="site-grid" id="ddsn-grid"></div>
+</div>
+
+<!-- ══ TRENDS ══ -->
+<div id="tab-trends" class="tab-panel">
+  <p class="section-title">CLTC Week-over-Week Utilization</p>
+  <div class="trend-table-wrap"><table id="cltc-trend-table"></table></div>
+  <p class="section-title">DDSN Week-over-Week Utilization</p>
+  <div class="trend-table-wrap"><table id="ddsn-trend-table"></table></div>
+</div>
+
+<!-- ══ ACTIONS ══ -->
+<div id="tab-actions" class="tab-panel">
+  <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+    <div class="kpi-card" style="flex:0 0 auto"><div class="kpi-label">In Progress</div><div class="kpi-value kpi-blue">1</div></div>
+    <div class="kpi-card" style="flex:0 0 auto"><div class="kpi-label">Not Started</div><div class="kpi-value kpi-red">7</div></div>
+    <div class="kpi-card" style="flex:0 0 auto"><div class="kpi-label">Planning</div><div class="kpi-value kpi-purple">1</div></div>
+    <div class="kpi-card" style="flex:0 0 auto"><div class="kpi-label">Ongoing</div><div class="kpi-value" style="color:var(--muted)">1</div></div>
+    <div class="kpi-card" style="flex:0 0 auto"><div class="kpi-label">Deadline Window</div><div class="kpi-value kpi-yellow" style="font-size:16px">8–12 Jun</div></div>
+  </div>
+  <div class="action-list" id="action-list"></div>
+</div>
+
+</main>
+
+<script>
+const cltcData = [
+  { site:'Anderson',             auth:968,    worked:862.9,  lost:105.1, driver:'Mixed – Client + Operational',       obs:'Utilization improved, but refusals, PCA call-outs, and hospitalizations still created service gaps.',  focus:'Maintain client engagement and validate same-day fill-in attempts.',               risk:'watch',    prevPct:84,  trend:[85,84,89,89],  trendDir:'up',   trendObs:'Strong improvement this week.' },
+  { site:'Beaufort',             auth:1202,   worked:944.9,  lost:257.1, driver:'Mixed – Client + Operational',       obs:'High loss continues from unstaffed cases, refusals, hospitalization, and contagious illness holds.', focus:'Separate refusal, hold, and staffing-gap classifications daily.',                  risk:'critical', prevPct:82,  trend:[82,82,79,79],  trendDir:'down', trendObs:'Continued decline and high loss.', escalation:true },
+  { site:'Charleston',           auth:1049.5, worked:758.8,  lost:290.7, driver:'Classification Gap',                  obs:'High lost hours continue with missing classification visibility for major missed-hour clients.',      focus:'Complete root-cause coding and review top loss clients.',                          risk:'critical', prevPct:75,  trend:[73,75,72,72],  trendDir:'down', trendObs:'Declined again and remains a high-risk trend.', classGap:true },
+  { site:'Columbia & Aiken',     auth:1786,   worked:1483.5, lost:302.5, driver:'Mixed – Client + Restaffing',         obs:'Highest CLTC loss this week, driven by restaffing gaps, refusals, and new-client start timing.',     focus:'Track restaffing through closure and escalate delayed starts.',                    risk:'watch',    prevPct:84,  trend:[85,84,83,83],  trendDir:'down', trendObs:'Slight decline in a high-volume site.' },
+  { site:'Greenville & Clinton', auth:221,    worked:164.1,  lost:56.9,  driver:'Mixed – Hold + Unstaffed',            obs:'Moderate loss tied to unstaffed gaps, vacation, illness, and client availability.',                  focus:'Validate active vs hold status and complete reason coding.',                      risk:'watch',    prevPct:78,  trend:[67,78,74,74],  trendDir:'down', trendObs:'Declined after partial recovery.', classGap:true },
+  { site:'Greenwood',            auth:140,    worked:125.3,  lost:14.7,  driver:'Low Impact / Stable',                  obs:'Low total loss with isolated client refusal and minor PCA availability gaps.',                       focus:'Maintain current controls and monitor for recurrence.',                           risk:'stable',   prevPct:94,  trend:[91,94,90,90],  trendDir:'down', trendObs:'Still stable, but lower than prior week.' },
+  { site:'Kingstree',            auth:977.5,  worked:924.8,  lost:52.7,  driver:'Client-Driven',                        obs:'Strong utilization with remaining loss tied to out-of-town, vacation, and refusal patterns.',         focus:'Sustain client follow-up and monitor repeat out-of-service-location cases.',       risk:'stable',   prevPct:94,  trend:[90,94,95,95],  trendDir:'up',   trendObs:'Strong and improving performance.' },
+  { site:'Sumter',               auth:1067.5, worked:968.8,  lost:98.7,  driver:'Mixed – Client + PCA Out',             obs:'Remaining loss tied to PCA no-call/no-show, hospitalization, short shifts, and refusals.',          focus:'Strengthen same-day fill-in response and client status tracking.',                 risk:'watch',    prevPct:88,  trend:[87,88,91,91],  trendDir:'up',   trendObs:'Continued improvement.' },
+  { site:'Spartanburg',          auth:737.5,  worked:521.2,  lost:216.3, driver:'Mixed – Operational + Client',         obs:'Utilization dropped sharply with staffing gaps, hospitalizations, and delayed starts.',               focus:'Prioritize restaffing, client status validation, and missed-hour coding.',          risk:'critical', prevPct:79,  trend:[78,79,71,71],  trendDir:'down', trendObs:'Sharp decline and highest priority.' },
+];
+
+const ddsnData = [
+  { site:'Anderson',             auth:478.25, worked:427.75, lost:50.5,   driver:'Classification Gap',                   obs:'Utilization rebounded, but missed-hour drivers remain insufficiently coded.',               focus:'Complete DDSN root-cause coding and maintain same-day coverage controls.',          risk:'watch',    prevPct:81,  trend:[89,81,89,89],   trendDir:'up',   trendObs:'Rebounded from prior decline.', classGap:true },
+  { site:'Beaufort',             auth:567.25, worked:436,    lost:131.25, driver:'Mixed – Hold + Operational',            obs:'Highest DDSN loss, with holds and active-client gaps requiring clearer classification.',     focus:'Validate refusal, hold, no-substitute, and unstaffed gaps daily.',                  risk:'critical', prevPct:83,  trend:[82,83,77,77],   trendDir:'down', trendObs:'Declined this week and has the highest DDSN loss.', escalation:true },
+  { site:'Charleston',           auth:487.75, worked:438.25, lost:49.5,   driver:'Operational Controlled',                obs:'Utilization improved to 90%, with remaining loss tied to active clients needing classification.', focus:'Continue daily tracking and same-day prevention controls.',                       risk:'stable',   prevPct:81,  trend:[84,81,90,90],   trendDir:'up',   trendObs:'Strong recovery.' },
+  { site:'Columbia & Aiken',     auth:327.68, worked:281,    lost:46.68,  driver:'Client-Driven / Scheduling Gap',        obs:'Moderate loss remains, with limited classification detail outside known client-driven cases.', focus:'Validate hold/refusal status and clean coding.',                                    risk:'watch',    prevPct:89,  trend:[81,89,86,86],   trendDir:'down', trendObs:'Slight decline after prior improvement.', classGap:true },
+  { site:'Greenville & Clinton', auth:268.75, worked:204.5,  lost:64.25,  driver:'Operational / High % Risk',             obs:'Utilization improved from 66% to 76%, but remains below target with incomplete root-cause coding.', focus:'Complete root-cause review and confirm staffing coverage plan.',                  risk:'watch',    prevPct:66,  trend:[94,66,76,76],   trendDir:'up',   trendObs:'Improved from prior week, but still below target.' },
+  { site:'Greenwood',            auth:0,      worked:0,      lost:0,      driver:'No Activity',                            obs:'No DDSN activity reported.',                                                                 focus:'Confirm reporting accuracy and active site status.',                               risk:'stable',   prevPct:0,   trend:[0,0,0,0],       trendDir:'flat', trendObs:'No activity.' },
+  { site:'Kingstree',            auth:169.75, worked:148.5,  lost:21.25,  driver:'Client-Driven / Low Impact',            obs:'Lost hours remain low, but utilization declined from prior week.',                           focus:'Monitor client availability and document missed-hour reasons.',                     risk:'watch',    prevPct:92,  trend:[77,92,87,87],   trendDir:'down', trendObs:'Declined after prior recovery.' },
+  { site:'Sumter',               auth:105.5,  worked:100.75, lost:4.75,   driver:'Stable / Low Impact',                   obs:'Strong utilization with minimal remaining loss.',                                             focus:'Maintain performance and documentation discipline.',                               risk:'stable',   prevPct:86,  trend:[90,86,95,95],   trendDir:'up',   trendObs:'Strong improvement and best DDSN result this week.' },
+  { site:'Spartanburg',          auth:501,    worked:396,    lost:105,    driver:'Operational',                            obs:'DDSN utilization declined to 79%, with elevated loss and limited classification visibility.',  focus:'Validate unstaffed, hold, and restaffing gaps; prioritize same-day coverage.',      risk:'critical', prevPct:85,  trend:[90,85,79,79],   trendDir:'down', trendObs:'Continued decline and elevated loss.', classGap:true },
+];
+
+const actions = [
+  { site:'Spartanburg',          issue:'CLTC dropped to 71% · DDSN declined to 79%',               action:'Complete top-client review and validate staffing, hold, refusal, and delayed-start drivers.',                owner:'Site Supervisor',                          statusKey:'notstarted', deadline:'8-Jun',  critical:true },
+  { site:'Beaufort',             issue:'Continued high combined loss and DDSN decline',              action:'Validate hold, refusal, no-substitute, unstaffed, and active-client gaps daily.',                            owner:'Supervisor + Leadership',                  statusKey:'inprogress', deadline:'8-Jun',  critical:true },
+  { site:'Charleston',           issue:'High CLTC loss and DDSN classification gaps',               action:'Complete missed-hour classification and identify top loss clients.',                                          owner:'Site Supervisor',                          statusKey:'notstarted', deadline:'9-Jun',  critical:false },
+  { site:'Columbia & Aiken',     issue:'Highest CLTC lost hours · moderate DDSN decline',           action:'Separate restaffing gaps from client-driven missed hours and confirm action plan for top clients.',           owner:'Site Supervisor',                          statusKey:'notstarted', deadline:'9-Jun',  critical:false },
+  { site:'Greenville & Clinton', issue:'DDSN remains below target · CLTC declined',                 action:'Complete root-cause review and identify whether loss is staffing, hold, refusal, or documentation-driven.',  owner:'Site Supervisor',                          statusKey:'notstarted', deadline:'10-Jun', critical:false },
+  { site:'Anderson',             issue:'DDSN remaining classification gap despite improvement',      action:'Complete DDSN root-cause coding and validate same-day coverage gaps.',                                        owner:'Site Supervisor',                          statusKey:'notstarted', deadline:'10-Jun', critical:false },
+  { site:'Kingstree',            issue:'CLTC strong but DDSN declined',                             action:'Validate client availability, adjusted hours, and missed-hour classifications.',                              owner:'Site Supervisor + PMO',                    statusKey:'notstarted', deadline:'11-Jun', critical:false },
+  { site:'Sumter',               issue:'CLTC client-driven with moderate lost hours',               action:'Strengthen hospitalization, refusal, and PCA no-call/no-show tracking.',                                      owner:'Site Supervisor',                          statusKey:'notstarted', deadline:'11-Jun', critical:false },
+  { site:'Greenwood',            issue:'No DDSN activity · low CLTC loss',                          action:'Confirm reporting accuracy and active site status.',                                                           owner:'Site Supervisor',                          statusKey:'ongoing',    deadline:'12-Jun', critical:false },
+  { site:'All Sites',            issue:'Inconsistent workbook classifications',                      action:'Utilization Coordination Specialist to begin daily workbook validation during pilot phase.',                   owner:'Chief of Staff',                           statusKey:'planning',   deadline:'12-Jun', critical:false },
+];
+
+function pct(w,a){if(!a)return 0;return Math.round((w/a)*100);}
+function barColor(p){return p>=90?'bar-green':p>=75?'bar-yellow':'bar-red';}
+function barColorVar(p){return p>=90?'var(--green)':p>=75?'var(--yellow)':'var(--red)';}
+function trendIcon(d){return d==='up'?'<span class="trend-up">↑</span>':d==='down'?'<span class="trend-down">↓</span>':'<span class="trend-flat">→</span>';}
+function wowBadge(curr,prev){
+  const diff=curr-prev;
+  if(Math.abs(diff)<1)return `<span class="wow-change wow-flat">→ flat</span>`;
+  if(diff>0)return `<span class="wow-change wow-up">↑ +${diff}pp</span>`;
+  return `<span class="wow-change wow-down">↓ ${diff}pp</span>`;
+}
+
+function renderCards(data,gridId){
+  const grid=document.getElementById(gridId);
+  grid.innerHTML='';
+  data.forEach((d,i)=>{
+    const p=pct(d.worked,d.auth);
+    const bc=barColor(p);
+    const badge=d.risk==='critical'?'<span class="risk-badge badge-critical">Critical</span>':d.risk==='watch'?'<span class="risk-badge badge-watch">Watch</span>':'<span class="risk-badge badge-stable">Stable</span>';
+    const esc=d.escalation?`<div class="esc-banner">⚠ Escalation Active — Leadership Oversight Required</div>`:'';
+    const gap=d.classGap?`<div class="warn-banner">🔍 Classification Gap — Root-cause coding incomplete</div>`:'';
+    const wow=wowBadge(p,d.prevPct);
+    grid.innerHTML+=`
+      <div class="site-card risk-${d.risk}" style="animation-delay:${i*.04}s" data-risk="${d.risk}">
+        ${esc}${gap}
+        <div class="site-header"><span class="site-name">${d.site}</span>${badge}</div>
+        <div class="util-row">
+          <span class="util-label">UTIL</span>
+          <div class="bar-track"><div class="bar-fill ${bc}" style="width:${Math.min(p,100)}%"></div></div>
+          <span class="util-pct" style="color:${barColorVar(p)}">${p}%</span>
+          ${wow}
+        </div>
+        <div class="site-obs">${d.obs}</div>
+        <div class="site-focus"><strong>Action: </strong>${d.focus}</div>
+        <div class="site-stats">
+          <div class="stat-item"><div class="stat-label">Auth Hrs</div><div class="stat-value" style="color:var(--muted)">${d.auth}</div></div>
+          <div class="stat-item"><div class="stat-label">Worked</div><div class="stat-value" style="color:var(--green)">${d.worked}</div></div>
+          <div class="stat-item"><div class="stat-label">Lost</div><div class="stat-value" style="color:var(--red)">${d.lost}</div></div>
+          <div class="stat-item"><div class="stat-label">Trend</div><div class="stat-value">${trendIcon(d.trendDir)}</div></div>
+        </div>
+      </div>`;
+  });
+}
+
+function filterCards(type,risk,btn){
+  document.getElementById(type+'-grid').querySelectorAll('.site-card').forEach(c=>{c.style.display=(risk==='all'||c.dataset.risk===risk)?'':'none';});
+  document.querySelectorAll('#'+type+'-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function renderTrendTable(data,tableId,weeks){
+  const table=document.getElementById(tableId);
+  table.innerHTML=`<thead><tr><th>Site</th>${weeks.map(w=>`<th>${w}</th>`).join('')}<th>Sparkline</th><th>Trend</th><th>Observation</th></tr></thead>
+  <tbody>${data.map(d=>{
+    const vals=d.trend;
+    const maxV=Math.max(...vals.filter(v=>v!==null&&v<=115));
+    const latest=vals[vals.length-1];
+    const lc=latest>=90?'var(--green)':latest>=75?'var(--yellow)':'var(--red)';
+    const sparkBars=vals.map(v=>{
+      if(v===null)return `<div class="spark-bar" style="height:2px;background:var(--border)"></div>`;
+      const h=maxV?Math.round((Math.min(v,115)/maxV)*22)+2:2;
+      const col=v>=90?'var(--green)':v>=75?'var(--yellow)':'var(--red)';
+      return `<div class="spark-bar" style="height:${h}px;background:${col}"></div>`;
+    }).join('');
+    const gapFlag=d.classGap?' <span style="color:var(--purple);font-size:10px">⬡</span>':'';
+    return `<tr>
+      <td class="td-site">${d.site}${gapFlag}</td>
+      ${vals.map((v,i)=>`<td class="td-pct" ${i===vals.length-1?`style="color:${lc};font-weight:600"`:''}>${v!==null?v+'%':'—'}</td>`).join('')}
+      <td class="spark-cell"><div class="spark">${sparkBars}</div></td>
+      <td>${trendIcon(d.trendDir)}</td>
+      <td style="color:var(--muted);font-size:11px;max-width:200px">${d.trendObs}</td>
+    </tr>`;
+  }).join('')}</tbody>`;
+}
+
+function statusLabel(s){
+  const m={inprogress:'In Progress',notstarted:'Not Started',planning:'Planning',ongoing:'Ongoing'};
+  return m[s]||s;
+}
+
+function renderActions(){
+  document.getElementById('action-list').innerHTML=actions.map(a=>{
+    const itemClass=a.critical?'critical-item':a.statusKey==='planning'?'planning-item':a.statusKey==='ongoing'?'ongoing-item':'';
+    return `<div class="action-item ${itemClass}">
+      <div class="action-site">${a.site}${a.critical?' <span style="font-size:10px;color:var(--red)">⚠</span>':''}</div>
+      <div class="action-issue">${a.issue}</div>
+      <div class="action-text">${a.action}</div>
+      <div><span class="status-pill status-${a.statusKey}">${statusLabel(a.statusKey)}</span></div>
+      <div class="deadline-cell">📅 ${a.deadline}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderHBar(data,containerId){
+  const maxLost=Math.max(...data.map(d=>Math.abs(d.lost)));
+  document.getElementById(containerId).innerHTML=data
+    .filter(d=>d.lost>0).sort((a,b)=>b.lost-a.lost)
+    .map(d=>{
+      const w=Math.round((d.lost/maxLost)*100);
+      const col=d.risk==='critical'?'var(--red)':d.risk==='watch'?'var(--yellow)':'var(--green)';
+      return `<div class="hbar-row"><span class="hbar-label">${d.site}</span><div class="hbar-track"><div class="hbar-fill" style="width:${w}%;background:${col}"></div></div><span class="hbar-val">${d.lost}h</span></div>`;
+    }).join('');
+}
+
+function switchTab(name,event){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+renderCards(cltcData,'cltc-grid');
+renderCards(ddsnData,'ddsn-grid');
+renderTrendTable(cltcData,'cltc-trend-table',['9-May','16-May','23-May','30-May']);
+renderTrendTable(ddsnData,'ddsn-trend-table',['9-May','16-May','23-May','30-May']);
+renderActions();
+renderHBar(cltcData,'cltc-hbar');
+renderHBar(ddsnData,'ddsn-hbar');
+</script>
+</body>
+</html>
